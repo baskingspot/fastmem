@@ -217,7 +217,7 @@ def build_all(
                     "install",
                     f"-Dtarget={settings['zig_target']}",
                     f"-Dcpu={cpu}",
-                    "-Doptimize=ReleaseFast",
+                    "-Doptimize=fast",
                     "-Dlink-libc=true",
                     f"-Drev={source.revision}",
                     "--prefix",

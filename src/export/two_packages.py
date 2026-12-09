@@ -64,7 +64,7 @@ def main():
             "build",
             f"-Dtarget={args.target}",
             f"-Dcpu={args.cpu}",
-            "-Doptimize=ReleaseFast",
+            "-Doptimize=fast",
         ],
         cwd=consumer,
         check=True,

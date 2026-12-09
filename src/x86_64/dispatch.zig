@@ -270,19 +270,19 @@ inline fn quadStore(comptime T: type, d: [*]u8, v: T, n: usize) void {
 
 /// The large paths of the inline layer call the pointers directly, with
 /// no entry jump. The returned function requires n > small_max.
-/// A call with n <= small_max has undefined behavior in ReleaseFast.
+/// A call with n <= small_max has undefined behavior in fast mode.
 pub inline fn copyPointer() CopyFn {
     return @atomicLoad(CopyFn, &copy_fn, .monotonic);
 }
 
 /// The returned function requires n > small_max.
-/// A call with n <= small_max has undefined behavior in ReleaseFast.
+/// A call with n <= small_max has undefined behavior in fast mode.
 pub inline fn movePointer() CopyFn {
     return @atomicLoad(CopyFn, &move_fn, .monotonic);
 }
 
 /// The returned function requires n > small_max.
-/// A call with n <= small_max has undefined behavior in ReleaseFast.
+/// A call with n <= small_max has undefined behavior in fast mode.
 pub inline fn setPointer() SetFn {
     return @atomicLoad(SetFn, &set_fn, .monotonic);
 }

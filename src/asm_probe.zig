@@ -1,6 +1,6 @@
 //! Probe file for disassembly inspection. Exports fastmem and builtin
 //! memory operations with C ABI so they appear as named symbols in the
-//! emitted assembly. Compile as an object in ReleaseFast:
+//! emitted assembly. Compile as an object in fast mode:
 //!
 //!     zig build asm                       # native target
 //!     zig build asm-all                   # all key targets

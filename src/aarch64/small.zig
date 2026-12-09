@@ -24,7 +24,7 @@ pub const max_inline = 64;
 inline fn load(comptime T: type, p: [*]const u8) T {
     // The round-trip needs the check off. @ptrFromInt asserts a non-null
     // pointer in safety-checked builds, and that branch stops LLVM from
-    // hoisting the loads out of the size ladder: ReleaseSafe grew every
+    // hoisting the loads out of the size ladder: safe mode grew every
     // inline class. A source pointer is never null, so the check is noise.
     @setRuntimeSafety(false);
     // Through the integer, not @ptrCast: a comptime-known pointer (a string

@@ -67,7 +67,7 @@ README and the guide; keep it there.
 - 0.17 removed the configure-time global cache root. `instanceId` hashes the
   absolute build root, so a fetched package's exported symbol prefix depends on
   the cache path. The two-packages export test still sees two distinct ids.
-- Fuzz mode hits ziglang/zig#30655 in Debug. `just fuzz` uses ReleaseSafe.
+- Fuzz mode hits ziglang/zig#30655 in debug. `just fuzz` uses safe mode.
 
 ## Commands
 
@@ -129,7 +129,7 @@ the key is the one the shared infra stack writes.
   `src/export/check_kernel_bytes.py` in the same commit, on purpose.
 - Fleet scripts tear down only the targets that they launched. `bench down
   --all` stops every run on the fleet.
-- Correctness on a variant runs ReleaseFast. Debug and ReleaseSafe run on
+- Correctness on a variant runs fast. The debug and safe modes run on
   main, and once per merge wave with `bench test --all-modes`. The
   kernel-bytes pin (`zig build test-export`) proves a variant's kernels
   are unchanged, so per-variant modes are redundant.

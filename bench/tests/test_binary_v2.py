@@ -171,7 +171,7 @@ def test_native_shared_indirect_loop_and_compiler_rt() -> None:
         ],
         text=True,
     )
-    # The C function pointer path remains indirect after ReleaseFast optimization.
+    # The C function pointer path remains indirect after fast-mode optimization.
     call_sites = disassembly.split("function(dst, src, len);")[1:]
     assert call_sites
     sites = 0

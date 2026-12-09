@@ -19,17 +19,17 @@ test-export:
 [doc("The full guard-page correctness matrix on this host (G1)")]
 [group("test")]
 test-guard:
-    zig build test-guard -Doptimize=ReleaseFast
+    zig build test-guard -Doptimize=fast
 
 [doc("x86 codegen gates for all fleet CPU models (runs on any host)")]
 [group("test")]
 codegen-x86:
     zig build codegen-x86
 
-[doc("Fuzz with an iteration budget, for example `just fuzz 50M`. ReleaseSafe forces the LLVM backend, dodging the self-hosted-backend bug in Debug fuzz mode (ziglang/zig#30655)")]
+[doc("Fuzz with an iteration budget, for example `just fuzz 50M`. Safe mode forces the LLVM backend, dodging the self-hosted-backend bug in debug fuzz mode (ziglang/zig#30655)")]
 [group("test")]
 fuzz LIMIT="10M":
-    zig build test -Doptimize=ReleaseSafe --fuzz={{ LIMIT }}
+    zig build test -Doptimize=safe --fuzz={{ LIMIT }}
 
 [doc("Lint Zig, Nix, Markdown, the workflows, and this justfile: ziglint, the ast-grep rules, zig fmt, nix fmt, oxfmt, actionlint, zizmor, and just --fmt")]
 [group("lint")]

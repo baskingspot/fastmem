@@ -250,7 +250,7 @@ pub fn build(b: *Build) void {
     fm.configure(mod, .public);
     const x86_options = fm.plain();
 
-    // Benchmark executable — always built ReleaseFast.
+    // Benchmark executable — always built fast.
     const bench_opts = b.addOptions();
     // A fixed-size label: the binary layout (and so the code alignment of every
     // kernel) must not depend on the revision name (p3-x86d review P1).
@@ -366,7 +366,7 @@ pub fn build(b: *Build) void {
     // release-mode test build can dodge the self-hosted-backend bug in fuzz
     // mode (ziglang/zig#30655) — see the `fuzz` Justfile recipe. The library
     // module itself stays null-optimize and inherits each consumer's mode
-    // (ReleaseFast for bench, etc.).
+    // (fast for bench, etc.).
     const mod_tests = b.addTest(.{
         .root_module = b.createModule(.{
             .root_source_file = b.path("src/root.zig"),
