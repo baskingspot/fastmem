@@ -151,7 +151,7 @@ const Fastmem = struct {
                 .root_source_file = b.path("src/x86_64/level.zig"),
                 .target = level_target,
                 // The kernels are always optimized, also in a Debug consumer.
-                .optimize = .ReleaseFast,
+                .optimize = .fast,
                 .no_builtin = true,
                 .omit_frame_pointer = true,
                 // The consumer can be a PIE or a shared library.
@@ -264,12 +264,12 @@ pub fn build(b: *Build) void {
     const bench_c = b.addTranslateC(.{
         .root_source_file = b.path("src/bench_c.h"),
         .target = target,
-        .optimize = .ReleaseFast,
+        .optimize = .fast,
     });
     const probe_c = b.addTranslateC(.{
         .root_source_file = b.path("src/probe_c.h"),
         .target = target,
-        .optimize = .ReleaseFast,
+        .optimize = .fast,
     });
 
     const bench_exe = b.addExecutable(.{
@@ -277,7 +277,7 @@ pub fn build(b: *Build) void {
         .root_module = b.createModule(.{
             .root_source_file = b.path("src/bench_fastmem.zig"),
             .target = target,
-            .optimize = .ReleaseFast,
+            .optimize = .fast,
             .link_libc = true,
             .imports = &.{
                 .{ .name = "fastmem", .module = mod },
@@ -299,7 +299,7 @@ pub fn build(b: *Build) void {
     const libc_probe_mod = b.createModule(.{
         .root_source_file = b.path("src/libc_probe.zig"),
         .target = target,
-        .optimize = .ReleaseFast,
+        .optimize = .fast,
         .link_libc = true,
         .imports = &.{.{ .name = "c", .module = probe_c.createModule() }},
     });
@@ -418,7 +418,7 @@ fn addAsmObject(
         .root_module = b.createModule(.{
             .root_source_file = b.path("src/asm_probe.zig"),
             .target = resolved_target,
-            .optimize = .ReleaseFast,
+            .optimize = .fast,
             .imports = &.{
                 .{ .name = "fastmem", .module = target_mod },
             },
@@ -586,7 +586,7 @@ fn codegenProbe(b: *Build, fm: *Fastmem, cpu: []const u8) *Build.Step.Compile {
         .root_module = b.createModule(.{
             .root_source_file = b.path("src/x86_64/codegen.zig"),
             .target = target,
-            .optimize = .ReleaseFast,
+            .optimize = .fast,
             .omit_frame_pointer = true,
             .imports = &.{.{ .name = "fastmem", .module = fm.module(target, .public) }},
         }),
@@ -672,7 +672,7 @@ fn addDispatchTests(
         .root_module = b.createModule(.{
             .root_source_file = b.path("src/x86_64/dispatch_probe.zig"),
             .target = target,
-            .optimize = .ReleaseFast,
+            .optimize = .fast,
             .imports = &.{.{ .name = "fastmem", .module = fm.module(target, .public) }},
         }),
     });
@@ -708,7 +708,7 @@ fn addDispatchTests(
         .root_module = b.createModule(.{
             .root_source_file = b.path("src/x86_64/dispatch_small.zig"),
             .target = musl,
-            .optimize = .ReleaseFast,
+            .optimize = .fast,
             .imports = &.{.{ .name = "fastmem", .module = trap_module }},
         }),
     });
@@ -718,7 +718,7 @@ fn addDispatchTests(
     run_trap.addArgs(&.{ "--small-max", b.fmt("{d}", .{dispatchSmallMax(fm.tuning.experiment)}) });
     run_trap.addFileArg(trap_exe.getEmittedBin());
     step.dependOn(&run_trap.step);
-    for ([_]std.builtin.OptimizeMode{ .ReleaseFast, .Debug }) |mode| {
+    for ([_]std.builtin.OptimizeMode{ .fast, .debug }) |mode| {
         const tests_module = fm.module(target, .test_hooks);
         tests_module.optimize = mode;
         const tests = b.addTest(.{
@@ -754,7 +754,7 @@ fn addPackageTests(b: *Build, fm: *Fastmem, public: *Build.Module) *Build.Step {
             .root_module = b.createModule(.{
                 .root_source_file = b.path("src/export/hooks.zig"),
                 .target = row.module.resolved_target.?,
-                .optimize = .ReleaseFast,
+                .optimize = .fast,
                 .imports = &.{.{ .name = "fastmem", .module = row.module }},
             }),
         });
@@ -812,7 +812,7 @@ fn addExportTests(b: *Build, fm: *Fastmem, public: *Build.Module) *Build.Step {
             .arch_os_abi = b.fmt("{s}-linux-gnu", .{arch}),
             .cpu_features = row.cpu,
         }) catch unreachable);
-        for ([_]std.builtin.OptimizeMode{ .ReleaseFast, .ReleaseSafe }) |mode| {
+        for ([_]std.builtin.OptimizeMode{ .fast, .safe }) |mode| {
             for ([_]bool{ false, true }) |libc| {
                 for ([_]bool{ false, true }) |division| {
                     const name = b.fmt("export-{s}-{s}-libc{d}-div{d}", .{
@@ -832,7 +832,7 @@ fn addExportTests(b: *Build, fm: *Fastmem, public: *Build.Module) *Build.Step {
             }
         }
         for ([_]bool{ false, true }) |enabled| {
-            const mode: std.builtin.OptimizeMode = if (enabled) .Debug else .ReleaseFast;
+            const mode: std.builtin.OptimizeMode = if (enabled) .debug else .fast;
             const fixture = exportFixture(b, fm, target, mode, false, true, enabled);
             const exe = b.addExecutable(.{
                 .name = b.fmt("export-{s}-{s}", .{
@@ -857,7 +857,7 @@ fn addExportTests(b: *Build, fm: *Fastmem, public: *Build.Module) *Build.Step {
                 .root_module = b.createModule(.{
                     .root_source_file = b.path("src/export/debug.zig"),
                     .target = target,
-                    .optimize = .Debug,
+                    .optimize = .debug,
                 }),
             });
             const debug_check = b.addSystemCommand(&.{"python3"});
@@ -869,7 +869,7 @@ fn addExportTests(b: *Build, fm: *Fastmem, public: *Build.Module) *Build.Step {
         const refused = b.addObject(.{
             .name = b.fmt("export-refused-{s}", .{row.label}),
             .use_llvm = false,
-            .root_module = exportFixture(b, fm, target, .Debug, false, false, true),
+            .root_module = exportFixture(b, fm, target, .debug, false, false, true),
         });
         refused.expect_errors = .{
             .contains = "fastmem.exportSymbols requires the LLVM backend (use -fllvm in Debug)",
@@ -877,7 +877,7 @@ fn addExportTests(b: *Build, fm: *Fastmem, public: *Build.Module) *Build.Step {
         step.dependOn(&refused.step);
         const strong = b.addObject(.{
             .name = b.fmt("export-strong-{s}", .{row.label}),
-            .root_module = exportFixture(b, fm, target, .ReleaseFast, false, true, true),
+            .root_module = exportFixture(b, fm, target, .fast, false, true, true),
         });
         const strong_check = b.addSystemCommand(&.{"python3"});
         strong_check.addFileArg(b.path("src/export/check_object.py"));
@@ -888,7 +888,7 @@ fn addExportTests(b: *Build, fm: *Fastmem, public: *Build.Module) *Build.Step {
         for ([_]Link{ .dynamic, .shared, .shared_no_rt }) |kind| {
             const shared = kind != .dynamic;
             const division = kind != .shared_no_rt;
-            const fixture = exportFixture(b, fm, target, .ReleaseFast, true, division, true);
+            const fixture = exportFixture(b, fm, target, .fast, true, division, true);
             const artifact = if (shared)
                 b.addLibrary(.{
                     .name = b.fmt("export-{s}-{s}", .{ @tagName(kind), row.label }),
@@ -917,7 +917,7 @@ fn addExportTests(b: *Build, fm: *Fastmem, public: *Build.Module) *Build.Step {
         }) catch unreachable);
         const exe = b.addExecutable(.{
             .name = b.fmt("export-{s}", .{cpu}),
-            .root_module = exportFixture(b, fm, target, .ReleaseFast, false, true, true),
+            .root_module = exportFixture(b, fm, target, .fast, false, true, true),
         });
         const check = b.addSystemCommand(&.{"python3"});
         check.addFileArg(b.path("src/export/check.py"));
@@ -992,7 +992,7 @@ fn addGenericSetTests(b: *Build, fm: *Fastmem) *Build.Step {
             .root_module = b.createModule(.{
                 .root_source_file = b.path("src/export/kernel_bytes.zig"),
                 .target = target,
-                .optimize = .ReleaseFast,
+                .optimize = .fast,
                 .imports = &.{.{ .name = "fastmem", .module = kernel }},
             }),
         });
@@ -1030,7 +1030,7 @@ fn addArmByteTests(b: *Build) *Build.Step {
             .root_module = b.createModule(.{
                 .root_source_file = b.path("src/export/kernel_bytes.zig"),
                 .target = target,
-                .optimize = .ReleaseFast,
+                .optimize = .fast,
                 .imports = &.{.{ .name = "fastmem", .module = kernel }},
             }),
         });
@@ -1058,14 +1058,14 @@ fn addExportRecursionTests(b: *Build, fm: *Fastmem) *Build.Step {
         .root_module = b.createModule(.{
             .root_source_file = b.path("src/export/recursion.zig"),
             .target = target,
-            .optimize = .Debug,
+            .optimize = .debug,
         }),
     });
     const reject = b.addSystemCommand(&.{"python3"});
     reject.addFileArg(b.path("src/export/check_recursion_fixture.py"));
     reject.addFileArg(bad.getEmittedBin());
     step.dependOn(&reject.step);
-    for ([_]std.builtin.OptimizeMode{ .ReleaseFast, .ReleaseSafe, .Debug }) |mode| {
+    for ([_]std.builtin.OptimizeMode{ .fast, .safe, .debug }) |mode| {
         const fixture = exportFixture(b, fm, target, mode, false, true, true);
         // Prove that each fallback also resists intrinsic formation locally.
         // null is the default (builtins enabled); an explicit false makes Zig
