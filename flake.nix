@@ -44,8 +44,7 @@
             ]
             # User-mode qemu runs cross-built x86 test binaries on the arm
             # dev host (AVX2 only: it lacks AVX-512). Linux only.
-            ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.qemu-user ]
-            ++ [ config.packages."ziglint-0-17" ];
+            ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.qemu-user ];
           env = {
             # Keep uv on the nix interpreter; never download a Python.
             UV_PYTHON = "${pkgs.python315}/bin/python3";

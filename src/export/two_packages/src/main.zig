@@ -1,11 +1,13 @@
 //! Two fastmem copies in one link. Copy a exports the memory symbols, and
 //! copy b serves explicit calls. Both dispatch at run time on x86_64
 //! baseline, and use their own kernels on aarch64.
+
 const std = @import("std");
+const linux = std.os.linux;
 const builtin = @import("builtin");
+
 const a = @import("fastmem_a");
 const b = @import("fastmem_b");
-const linux = std.os.linux;
 
 comptime {
     a.exportSymbols();

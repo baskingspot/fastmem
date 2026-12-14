@@ -8,10 +8,11 @@
 //! `build.zig` `instanceId` makes the id unique per package instance.
 
 const std = @import("std");
-const mem = std.mem;
 const assert = std.debug.assert;
+const mem = std.mem;
 
 const options = @import("fastmem_options");
+
 pub const id = options.instance;
 
 const needle = ".Lfm_";

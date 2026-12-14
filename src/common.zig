@@ -1,7 +1,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
-const simd = std.simd;
 const math = std.math;
+const simd = std.simd;
 
 /// Native vector width in bytes for the generic fallback, capped at 32 B.
 /// The dedicated x86_64 and aarch64 kernels choose their own widths.
@@ -21,6 +21,7 @@ comptime {
     assert(math.isPowerOfTwo(stride));
 }
 
+// ziglint-ignore: Z037 -- pub inline fn is public; 0.10.1 misses the modifier
 pub inline fn byteLen(comptime T: type, count: usize) usize {
     if (comptime @sizeOf(T) == 0) return 0;
     if (count == 0) return 0;
@@ -80,6 +81,7 @@ pub fn copySmall(dest: [*]u8, src: [*]const u8, len: usize) void {
     }
 }
 
+// ziglint-ignore: Z037 -- pub inline fn is public; 0.10.1 misses the modifier
 /// Load `count` contiguous vectors starting at `ptr + off`.
 pub inline fn loadVn(comptime count: comptime_int, ptr: [*]const u8, off: usize) [count]Chunk {
     @disableIntrinsics();
@@ -90,6 +92,7 @@ pub inline fn loadVn(comptime count: comptime_int, ptr: [*]const u8, off: usize)
     return vecs;
 }
 
+// ziglint-ignore: Z037 -- pub inline fn is public; 0.10.1 misses the modifier
 /// Store `count` contiguous vectors starting at `ptr + off`.
 pub inline fn storeVn(
     comptime count: comptime_int,

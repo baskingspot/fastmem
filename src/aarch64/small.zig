@@ -40,6 +40,7 @@ inline fn store(comptime T: type, p: [*]u8, v: T) void {
     q.* = v;
 }
 
+// ziglint-ignore: Z037 -- pub inline fn is public; 0.10.1 misses the modifier
 /// Copy exactly n bytes, 0 <= n <= 64. Overlap-safe, so copy and move
 /// share it (same property the AOR small classes rely on).
 pub inline fn copyMove(d: [*]u8, s: [*]const u8, n: usize) void {
@@ -83,6 +84,7 @@ pub inline fn copyMove(d: [*]u8, s: [*]const u8, n: usize) void {
     }
 }
 
+// ziglint-ignore: Z037 -- pub inline fn is public; 0.10.1 misses the modifier
 /// Set exactly n bytes, 0 <= n <= 64, to value.
 pub inline fn set(d: [*]u8, value: u8, n: usize) void {
     if (n < 16) {

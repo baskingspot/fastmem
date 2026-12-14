@@ -60,10 +60,10 @@ README and the guide; keep it there.
 - Zig 0.17 from the flake; `nix develop` provides it. Read
   `.pi/skills/zig/SKILL.md` before you write Zig here; 0.15-era patterns are
   wrong in silent ways (`std.Io`, `main(init)`, `testing.Smith`).
-- Lint with `ziglint-0-17`, which targets the 0.17 std.
+- Lint with `ziglint`, which targets the 0.17 std.
 - The 0.17 formatter rewrites `@intFromEnum`/`@enumFromInt` to their
-  `@backingInt` forms; `zig fmt` is the source of truth for the files that use
-  them.
+  `@backingInt` forms; `ziglint fmt` is the source of truth for the files that
+  use them.
 - 0.17 removed the configure-time global cache root. `instanceId` hashes the
   absolute build root, so a fetched package's exported symbol prefix depends on
   the cache path. The two-packages export test still sees two distinct ids.

@@ -1,8 +1,10 @@
 //! Model-specific defaults from docs/slop/research/x86_64-design.md, section 5.4.
+
 const std = @import("std");
-const builtin = @import("builtin");
-const options = @import("fastmem_options");
 const cpu = std.Target.x86.cpu;
+const builtin = @import("builtin");
+
+const options = @import("fastmem_options");
 
 pub const available = builtin.cpu.arch == .x86_64 and builtin.cpu.has(.x86, .avx2);
 pub const avx512 = available and builtin.cpu.has(.x86, .avx512bw);

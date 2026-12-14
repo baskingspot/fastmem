@@ -1,4 +1,5 @@
 //! Runtime, C-ABI, and constant-size entry paths through the same public API.
+
 const fastmem = @import("fastmem");
 
 pub const Op = enum { copy, move, set };

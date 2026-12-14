@@ -7,8 +7,10 @@
 //! build (baseline and x86_64_v3), and 16..256 bytes on an AVX-512 build.
 //! Every other test copies a run-time buffer, whose pointer hides the
 //! defect.
+
 const std = @import("std");
 const testing = std.testing;
+
 const fastmem = @import("../root.zig");
 
 /// The widest inline class on any build, so the ladder covers all of them

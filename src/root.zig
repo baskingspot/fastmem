@@ -6,10 +6,10 @@
 //! primitives and the overlap-safe forward kernel.
 
 const std = @import("std");
-const testing = std.testing;
 const assert = std.debug.assert;
 const math = std.math;
 const mem = std.mem;
+const testing = std.testing;
 const builtin = @import("builtin");
 
 const options = @import("fastmem_options");

@@ -1,20 +1,22 @@
 //! Exhaustive Linux guard-page checks through the public API.
+
 const std = @import("std");
+const builtin = @import("builtin");
+
+const fastmem = @import("fastmem");
+
+const Guarded = @import("Guarded.zig");
+const paths = @import("paths.zig");
 
 fn enumToInt(e: anytype) @typeInfo(@TypeOf(e)).@"enum".tag_type {
     return @backingInt(e);
 }
-const builtin = @import("builtin");
-const fastmem = @import("fastmem");
-const Guarded = @import("Guarded.zig");
 const posix = std.posix;
 const linux = std.os.linux;
 const mem = std.mem;
 const json = std.json;
 const Io = std.Io;
 const process = std.process;
-
-const paths = @import("paths.zig");
 const Op = paths.Op;
 const Path = paths.Path;
 const Case = struct {

@@ -1,4 +1,5 @@
 //! Binary probes keep the consumer builtins enabled.
+
 const std = @import("std");
 const comptimePrint = std.fmt.comptimePrint;
 

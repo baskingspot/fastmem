@@ -52,8 +52,8 @@
 
 const std = @import("std");
 const mem = std.mem;
-const aarch64_cpu = std.Target.aarch64.cpu;
 const stringToEnum = std.meta.stringToEnum;
+const aarch64_cpu = std.Target.aarch64.cpu;
 const builtin = @import("builtin");
 
 const options = @import("fastmem_options");

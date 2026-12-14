@@ -27,7 +27,9 @@
 //   option. Other builds omit these instructions.
 
 const builtin = @import("builtin");
+
 const options = @import("fastmem_options");
+
 const instance = @import("instance.zig");
 
 const enabled = builtin.cpu.arch == .aarch64 and

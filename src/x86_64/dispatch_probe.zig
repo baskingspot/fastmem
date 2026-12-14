@@ -1,10 +1,12 @@
 //! Print the level that the runtime dispatch selects on this CPU, as one
 //! JSON line. src/x86_64/run_dispatch.py runs it under several qemu CPU
 //! models and checks the level.
+
 const std = @import("std");
 const Io = std.Io;
-const fastmem = @import("fastmem");
 const linux = std.os.linux;
+
+const fastmem = @import("fastmem");
 
 pub fn main() void {
     var buffer: [512]u8 = undefined;

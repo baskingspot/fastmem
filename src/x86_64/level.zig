@@ -3,9 +3,12 @@
 //! level, with -Dcpu set to the level name. The object contains the same
 //! kernels as a comptime build for that CPU, under hidden symbol names
 //! that contain the package instance id and the level name.
+
 const std = @import("std");
 const builtin = @import("builtin");
+
 const options = @import("fastmem_options");
+
 const move = @import("move.zig");
 const set = @import("set.zig");
 const tuning = @import("tuning.zig");

@@ -1,9 +1,11 @@
 //! Run-time dispatch checks. Each test runs every level that this CPU
 //! supports (under qemu-x86_64: generic and x86_64_v3).
+
 const std = @import("std");
-const builtin = @import("builtin");
-const testing = std.testing;
 const print = std.debug.print;
+const testing = std.testing;
+const builtin = @import("builtin");
+
 const fastmem = @import("../root.zig");
 const dispatch = fastmem.dispatch;
 const Level = dispatch.Level;
@@ -109,7 +111,7 @@ test "dispatch: the ABI entries are the dispatch stubs" {
     try testing.expect(fastmem.abi.memcpy == &x86_dispatch.memcpy);
     try testing.expect(fastmem.abi.memmove == &x86_dispatch.memmove);
     try testing.expect(fastmem.abi.memset == &x86_dispatch.memset);
-    try testing.expect(std.mem.startsWith(u8, fastmem.impl.copy, "x86-dispatch"));
+    try testing.expectStringStartsWith(fastmem.impl.copy, "x86-dispatch");
 }
 
 test "dispatch: the detected level is supported and names its kernel" {
@@ -148,7 +150,7 @@ test "dispatch: large forward and backward overlaps at every supported level" {
                 @memcpy(ref, buf);
                 @memmove(ref[dest..][0..n], ref[source..][0..n]);
                 _ = fastmem.abi.memmove(buf[dest..].ptr, buf[source..].ptr, n);
-                try testing.expect(std.mem.eql(u8, ref, buf));
+                try testing.expectEqualSlices(u8, ref, buf);
             }
         }
     };

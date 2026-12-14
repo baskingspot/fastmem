@@ -1,6 +1,7 @@
 const std = @import("std");
-const fastmem = @import("fastmem");
+
 const options = @import("export_options");
+const fastmem = @import("fastmem");
 
 comptime {
     if (options.enabled) fastmem.exportSymbols();

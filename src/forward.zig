@@ -12,6 +12,7 @@ pub const Options = struct {
     align_peel_min_bytes: usize = common.stride,
 };
 
+// ziglint-ignore: Z037 -- pub inline fn is public; 0.10.1 misses the modifier
 /// Forward loop for non-overlapping copies and overlap-safe forward moves.
 pub inline fn run(
     comptime options: Options,

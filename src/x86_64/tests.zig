@@ -1,6 +1,8 @@
 //! Focused class, overlap, and dispatch regressions supplement the guard matrix.
+
 const std = @import("std");
 const testing = std.testing;
+
 const compact = @import("compact.zig");
 const move = @import("move.zig");
 const set = @import("set.zig");

@@ -1,6 +1,8 @@
 //! Differential public-API fuzzers with independent byte-loop oracles.
+
 const std = @import("std");
 const testing = std.testing;
+
 const fastmem = @import("../root.zig");
 
 const max_len = 64 * 1024;

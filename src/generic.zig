@@ -3,6 +3,7 @@
 //! dispatch. They call the generic implementations directly, never the
 //! public API: under dispatch the public API calls back through the
 //! dispatch pointers.
+
 const std = @import("std");
 const mem = std.mem;
 

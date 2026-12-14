@@ -33,7 +33,9 @@
 //   sizes). Everything at 16 and above is upstream in both variants.
 
 const builtin = @import("builtin");
+
 const options = @import("fastmem_options");
+
 const instance = @import("instance.zig");
 const tuning = @import("tuning.zig");
 

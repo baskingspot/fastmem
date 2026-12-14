@@ -1,7 +1,7 @@
 const std = @import("std");
 const Build = std.Build;
-const mem = std.mem;
 const assert = std.debug.assert;
+const mem = std.mem;
 const Target = std.Target;
 
 const X86Experiment = enum {

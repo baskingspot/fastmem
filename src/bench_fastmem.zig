@@ -2,6 +2,11 @@
 //! All timings use independent code. No external memory implementation is copied here.
 
 const std = @import("std");
+const builtin = @import("builtin");
+
+const options = @import("bench_options");
+const c = @import("c");
+const fastmem = @import("fastmem");
 
 fn enumToInt(e: anytype) @typeInfo(@TypeOf(e)).@"enum".tag_type {
     return @backingInt(e);
@@ -25,11 +30,6 @@ const page_size_min = std.heap.page_size_min;
 const DefaultPrng = std.Random.DefaultPrng;
 const ArenaAllocator = std.heap.ArenaAllocator;
 const Allocator = mem.Allocator;
-const builtin = @import("builtin");
-
-const c = @import("c");
-const fastmem = @import("fastmem");
-const options = @import("bench_options");
 
 const chunk_bytes = @min(std.simd.suggestVectorLength(u8) orelse 16, 32);
 const standard_sizes = [_]u32{
@@ -371,7 +371,7 @@ test "perf retries without ref-cycles and identifies the failed event" {
             closes += 1;
         }
     };
-    var perf = Perf.openEvents(Fake, true);
+    var perf: Perf = .openEvents(Fake, true);
     defer perf.closeWith(Fake);
     try testing.expectEqual(@as(u8, 5), Fake.opens);
     try testing.expectEqual(@as(u8, 2), Fake.closes);

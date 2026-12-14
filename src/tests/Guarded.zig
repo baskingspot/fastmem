@@ -1,9 +1,11 @@
 //! One reusable accessible window between two inaccessible pages.
+
 const std = @import("std");
-const posix = std.posix;
-const linux = std.os.linux;
 const heap = std.heap;
 const mem = std.mem;
+const linux = std.os.linux;
+const posix = std.posix;
+
 const Guarded = @This();
 
 mapping: []align(heap.page_size_min) u8,

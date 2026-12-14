@@ -12,7 +12,23 @@
 //! There is no global constructor.
 //! Concurrent first calls store the same values, so the race is benign; the
 //! atomics only make it defined.
+
 const std = @import("std");
+const builtin = @import("builtin");
+
+const options = @import("fastmem_options");
+
+const generic = @import("../generic.zig");
+const compact = @import("compact.zig");
+const cpuid = @import("cpuid.zig");
+const x86_move = @import("move.zig");
+const ops = @import("ops.zig");
+
+/// The C-ABI entries. Sizes up to `small_max` never touch the dispatcher:
+/// they use the loop-free classes below, compiled for the consumer CPU
+/// (SSE2 on baseline) and the same for every level. Larger sizes load the
+/// pointer and make one indirect jump. The first large call resolves.
+pub const small_max = @import("tuning.zig").dispatch_small_max;
 
 fn enumToInt(e: anytype) @typeInfo(@TypeOf(e)).@"enum".tag_type {
     return @backingInt(e);
@@ -20,14 +36,6 @@ fn enumToInt(e: anytype) @typeInfo(@TypeOf(e)).@"enum".tag_type {
 fn enumFromInt(comptime E: type, raw: anytype) E {
     return @fromBackingInt(@intCast(raw));
 }
-
-const builtin = @import("builtin");
-const options = @import("fastmem_options");
-const cpuid = @import("cpuid.zig");
-const x86_move = @import("move.zig");
-const compact = @import("compact.zig");
-const ops = @import("ops.zig");
-const generic = @import("../generic.zig");
 
 pub const Level = cpuid.Level;
 pub const Info = cpuid.Info;
@@ -173,12 +181,6 @@ comptime {
         @export(generic_set, .{ .name = p ++ "generic_memset", .visibility = hidden });
     }
 }
-
-/// The C-ABI entries. Sizes up to `small_max` never touch the dispatcher:
-/// they use the loop-free classes below, compiled for the consumer CPU
-/// (SSE2 on baseline) and the same for every level. Larger sizes load the
-/// pointer and make one indirect jump. The first large call resolves.
-pub const small_max = @import("tuning.zig").dispatch_small_max;
 
 pub fn memcpy(dest: ?*anyopaque, src: ?*const anyopaque, n: usize) callconv(.c) ?*anyopaque {
     @disableIntrinsics();
