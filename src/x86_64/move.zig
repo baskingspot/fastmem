@@ -156,7 +156,6 @@ pub noinline fn moveKernel(
     return dst;
 }
 
-// ziglint-ignore: Z037 -- pub inline fn is public; 0.10.1 misses the modifier
 pub inline fn move(comptime overlap: Overlap, dst: [*]u8, src: [*]const u8, n: usize) void {
     if (comptime overlap == .may_overlap) {
         if (moveSmall(tuning.inline_max, dst, src, n)) return;
@@ -569,7 +568,6 @@ noinline fn streamPages(dst: [*]u8, src: [*]const u8, n: usize) void {
     ops.store(V, dst + n - w, ops.load(V, src + n - w));
 }
 
-// ziglint-ignore: Z037 -- pub noinline fn is public; 0.10.1 misses the modifier
 /// The dispatch layer handles every size through its small limit before this entry.
 pub noinline fn kernelAboveSmall(
     dst: ?*anyopaque,

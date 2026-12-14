@@ -8,7 +8,6 @@
 // The caller supplies the size checks. THIRD_PARTY.md contains the MIT notice.
 const ops = @import("ops.zig");
 
-// ziglint-ignore: Z037 -- pub inline fn is public; 0.10.1 misses the modifier
 /// The caller guarantees 1 <= n <= 3.
 pub inline fn bytes(dst: [*]u8, src: [*]const u8, n: usize) void {
     const middle = n / 2;
@@ -20,7 +19,6 @@ pub inline fn bytes(dst: [*]u8, src: [*]const u8, n: usize) void {
     dst[n - 1] = c;
 }
 
-// ziglint-ignore: Z037 -- pub inline fn is public; 0.10.1 misses the modifier
 /// The caller guarantees sizeof(T) <= n < 4 * sizeof(T).
 pub inline fn quad(comptime T: type, dst: [*]u8, src: [*]const u8, n: usize) void {
     const step = (n & (2 * @sizeOf(T))) / 2;

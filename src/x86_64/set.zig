@@ -62,7 +62,6 @@ pub inline fn small(
     return true;
 }
 
-// ziglint-ignore: Z037 -- pub inline fn is public; 0.10.1 misses the modifier
 pub inline fn set(dst: [*]u8, value: u8, n: usize) void {
     // The ladder also folds for constant-length slices, without a constant mask cost.
     if (!small(tuning.inline_max, false, dst, value, n)) _ = kernel(dst, value, n);
@@ -256,7 +255,6 @@ noinline fn streamGrouped(dest: ?*anyopaque, value: c_int, n: usize) callconv(.c
     return dest;
 }
 
-// ziglint-ignore: Z037 -- pub noinline fn is public; 0.10.1 misses the modifier
 /// The dispatch layer handles every size through its small limit before this entry.
 pub noinline fn kernelAboveSmall(
     dst: ?*anyopaque,

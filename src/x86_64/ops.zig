@@ -19,7 +19,6 @@ extern fn @"llvm.masked.store.v64i8.p0"(
     mask: Mask,
 ) void;
 
-// ziglint-ignore: Z037 -- pub inline fn is public; 0.10.1 misses the modifier
 pub inline fn load(comptime T: type, src: [*]const u8) T {
     // The round-trip needs the check off. @ptrFromInt asserts a non-null
     // pointer in safety-checked builds, and that branch stops LLVM from
@@ -33,20 +32,17 @@ pub inline fn load(comptime T: type, src: [*]const u8) T {
     // pointer.
     return @as(*align(1) const T, @ptrFromInt(@intFromPtr(src))).*;
 }
-// ziglint-ignore: Z037 -- pub inline fn is public; 0.10.1 misses the modifier
 pub inline fn store(comptime T: type, dst: [*]u8, value: T) void {
     @as(*align(1) T, @ptrCast(dst)).* = value;
 }
 pub inline fn storeAligned(dst: [*]u8, value: Vector) void {
     @as(*align(width) Vector, @ptrCast(@alignCast(dst))).* = value;
 }
-// ziglint-ignore: Z037 -- pub inline fn is public; 0.10.1 misses the modifier
 pub inline fn maskedSet(dst: [*]u8, value: u8, n: usize) void {
     if (comptime !mask_available) @compileError("maskedSet requires LLVM and AVX-512BW");
     const bits = (@as(u64, 1) << @as(u6, @intCast(n))) - 1;
     @"llvm.masked.store.v64i8.p0"(@splat(value), dst, 1, @bitCast(bits));
 }
-// ziglint-ignore: Z037 -- pub inline fn is public; 0.10.1 misses the modifier
 pub inline fn streamStore(dst: [*]u8, value: Vector) void {
     if (comptime builtin.zig_backend != .stage2_llvm) {
         storeAligned(dst, value);
@@ -58,7 +54,6 @@ pub inline fn streamStore(dst: [*]u8, value: Vector) void {
           [dst] "r" (dst),
         : .{ .memory = true });
 }
-// ziglint-ignore: Z037 -- pub noinline fn is public; 0.10.1 misses the modifier
 // One barrier covers eight transfers, so offsets stay in memory operands.
 // Two independent page streams expose more outstanding source cache misses.
 pub noinline fn streamCopyPages(dst: [*]u8, src: [*]const u8) void {
@@ -109,7 +104,6 @@ fn streamCopyPagesText() []const u8 {
     return text;
 }
 
-// ziglint-ignore: Z037 -- pub inline fn is public; 0.10.1 misses the modifier
 // Group a full 512-byte fill behind one barrier and one address operand.
 pub inline fn streamSetBlock(dst: [*]u8, value: Vector) void {
     comptime var text: []const u8 = "";
@@ -123,7 +117,6 @@ pub inline fn streamSetBlock(dst: [*]u8, value: Vector) void {
         : .{ .memory = true });
 }
 
-// ziglint-ignore: Z037 -- pub inline fn is public; 0.10.1 misses the modifier
 // Keep the existing four-store temporal body below LLVM's unroll pass.
 // The caller supplies an aligned cursor below end and reserves a 256-byte tail.
 pub inline fn temporalSetLoop(dst: [*]u8, end: [*]u8, value: Vector) void {
@@ -146,11 +139,9 @@ pub inline fn temporalSetLoop(dst: [*]u8, end: [*]u8, value: Vector) void {
         : .{ .memory = true });
 }
 
-// ziglint-ignore: Z037 -- pub inline fn is public; 0.10.1 misses the modifier
 pub inline fn fence() void {
     asm volatile ("sfence" ::: .{ .memory = true });
 }
-// ziglint-ignore: Z037 -- pub inline fn is public; 0.10.1 misses the modifier
 pub inline fn repMove(dst: [*]u8, src: [*]const u8, n: usize) void {
     var d = dst;
     var s = src;
@@ -164,7 +155,6 @@ pub inline fn repMove(dst: [*]u8, src: [*]const u8, n: usize) void {
           [count_in] "{rcx}" (count),
         : .{ .memory = true });
 }
-// ziglint-ignore: Z037 -- pub inline fn is public; 0.10.1 misses the modifier
 pub inline fn repSet(dst: [*]u8, value: u8, n: usize) void {
     var d = dst;
     var count = n;
@@ -211,7 +201,6 @@ fn highCopyText(comptime bytes: u32, comptime count: u32) []const u8 {
     return text;
 }
 
-// ziglint-ignore: Z037 -- pub inline fn is public; 0.10.1 misses the modifier
 pub inline fn highMove(
     comptime bytes: u32,
     comptime count: u32,
@@ -284,7 +273,6 @@ fn highSetText(comptime bytes: u32, comptime count: u32) []const u8 {
     return text;
 }
 
-// ziglint-ignore: Z037 -- pub inline fn is public; 0.10.1 misses the modifier
 pub inline fn highSet(
     comptime bytes: u32,
     comptime count: u32,

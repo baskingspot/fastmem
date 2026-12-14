@@ -36,7 +36,6 @@ comptime {
     assert(move_backward_align_peel_min >= common.stride);
 }
 
-// ziglint-ignore: Z037 -- pub inline fn is public; 0.10.1 misses the modifier
 /// Overlapping-safe move. Prefer over @memmove for runtime-sized moves.
 pub inline fn move(comptime T: type, dest: []T, source: []const T) void {
     @disableIntrinsics();
