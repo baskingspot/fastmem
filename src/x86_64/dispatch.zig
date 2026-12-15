@@ -1,8 +1,8 @@
 //! Runtime CPU dispatch for x86_64 builds whose target CPU lacks AVX2
 //! (docs/slop/runtime-dispatch.md). The kernels of each level come from a
 //! separate object that build.zig compiles for a fixed CPU. This module
-//! reads CPUID and XCR0 once, on the first call, and sets one function
-//! pointer per operation.
+//! reads arch's cached CPUID and XCR0 facts on the first call and sets one
+//! function pointer per operation.
 //!
 //! The pointers start at resolver functions, like a lazy PLT entry. The
 //! first call through any pointer selects the level, stores all three
@@ -16,13 +16,14 @@
 const std = @import("std");
 const builtin = @import("builtin");
 
+const arch = @import("arch");
 const options = @import("fastmem_options");
 
 const generic = @import("../generic.zig");
 const compact = @import("compact.zig");
-const cpuid = @import("cpuid.zig");
 const x86_move = @import("move.zig");
 const ops = @import("ops.zig");
+const select = @import("select.zig");
 
 /// The C-ABI entries. Sizes up to `small_max` never touch the dispatcher:
 /// they use the loop-free classes below, compiled for the consumer CPU
@@ -37,8 +38,8 @@ fn enumFromInt(comptime E: type, raw: anytype) E {
     return @fromBackingInt(@intCast(raw));
 }
 
-pub const Level = cpuid.Level;
-pub const Info = cpuid.Info;
+pub const Level = select.Level;
+pub const Info = select.Info;
 
 /// True when this build dispatches: an x86_64 Linux target without AVX2,
 /// with the level objects that build.zig links into the fastmem module.
@@ -296,21 +297,24 @@ const resolver_trap = @hasDecl(options, "x86_resolver_trap") and options.x86_res
 fn resolveCopy(dest: ?*anyopaque, src: ?*const anyopaque, n: usize) callconv(.c) ?*anyopaque {
     @disableIntrinsics();
     if (comptime resolver_trap) @trap();
-    install(detect().select());
+    const info = detect();
+    install(info.select());
     return @call(tail, copyPointer(), .{ dest, src, n });
 }
 
 fn resolveMove(dest: ?*anyopaque, src: ?*const anyopaque, n: usize) callconv(.c) ?*anyopaque {
     @disableIntrinsics();
     if (comptime resolver_trap) @trap();
-    install(detect().select());
+    const info = detect();
+    install(info.select());
     return @call(tail, movePointer(), .{ dest, src, n });
 }
 
 fn resolveSet(dest: ?*anyopaque, c: c_int, n: usize) callconv(.c) ?*anyopaque {
     @disableIntrinsics();
     if (comptime resolver_trap) @trap();
-    install(detect().select());
+    const info = detect();
+    install(info.select());
     return @call(tail, setPointer(), .{ dest, c, n });
 }
 
@@ -330,7 +334,10 @@ fn install(l: Level) void {
 /// The selected level. The first use resolves it.
 pub fn level() Level {
     @disableIntrinsics();
-    if (@atomicLoad(u8, &selected, .monotonic) == unresolved) install(detect().select());
+    if (@atomicLoad(u8, &selected, .monotonic) == unresolved) {
+        const info = detect();
+        install(info.select());
+    }
     return enumFromInt(Level, @atomicLoad(u8, &selected, .monotonic));
 }
 
@@ -348,64 +355,15 @@ pub fn kernelName() [:0]const u8 {
 /// threads finish in the kernel that they entered.
 pub fn force(l: Level) error{Unsupported}!void {
     @disableIntrinsics();
-    if (!detect().supports(l)) return error.Unsupported;
+    const info = detect();
+    if (!info.supports(l)) return error.Unsupported;
     install(l);
 }
 
-/// Read CPUID and XCR0. The function makes no memory calls: it runs
+/// Read arch's cached CPUID and XCR0 facts. The first call initializes
+/// through arch's atomic once; it makes no memory calls, because it runs
 /// inside the first memcpy, memmove, or memset of the process.
 pub fn detect() Info {
     @disableIntrinsics();
-    const leaf0 = cpuidLeaf(0, 0);
-    const leaf1 = if (leaf0.eax >= 1) cpuidLeaf(1, 0) else Regs.zero;
-    const leaf7 = if (leaf0.eax >= 7) cpuidLeaf(7, 0) else Regs.zero;
-    const ext_max = cpuidLeaf(0x8000_0000, 0).eax;
-    const ext1 = if (ext_max >= 0x8000_0001) cpuidLeaf(0x8000_0001, 0) else Regs.zero;
-    const osxsave = leaf1.ecx & (1 << 27) != 0;
-    return .decode(.{
-        .vendor_ebx = leaf0.ebx,
-        .leaf1_eax = leaf1.eax,
-        .leaf1_ecx = leaf1.ecx,
-        .leaf7_ebx = leaf7.ebx,
-        .ext1_ecx = ext1.ecx,
-        .xcr0 = if (osxsave) xgetbv0() else 0,
-    });
-}
-
-const Regs = struct {
-    eax: u32,
-    ebx: u32,
-    ecx: u32,
-    edx: u32,
-
-    const zero: Regs = .{ .eax = 0, .ebx = 0, .ecx = 0, .edx = 0 };
-};
-
-fn cpuidLeaf(leaf: u32, subleaf: u32) Regs {
-    @disableIntrinsics();
-    var eax: u32 = undefined;
-    var ebx: u32 = undefined;
-    var ecx: u32 = undefined;
-    var edx: u32 = undefined;
-    asm volatile ("cpuid"
-        : [eax] "={eax}" (eax),
-          [ebx] "={ebx}" (ebx),
-          [ecx] "={ecx}" (ecx),
-          [edx] "={edx}" (edx),
-        : [leaf] "{eax}" (leaf),
-          [subleaf] "{ecx}" (subleaf),
-    );
-    return .{ .eax = eax, .ebx = ebx, .ecx = ecx, .edx = edx };
-}
-
-fn xgetbv0() u64 {
-    @disableIntrinsics();
-    var eax: u32 = undefined;
-    var edx: u32 = undefined;
-    asm volatile ("xgetbv"
-        : [eax] "={eax}" (eax),
-          [edx] "={edx}" (edx),
-        : [index] "{ecx}" (@as(u32, 0)),
-    );
-    return @as(u64, edx) << 32 | eax;
+    return Info.fromArch(arch.x86_64.detect());
 }

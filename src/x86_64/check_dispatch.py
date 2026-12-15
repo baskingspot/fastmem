@@ -174,7 +174,12 @@ def pointer_tables(obj):
         if header:
             section = header[1]
         fields = line.split()
-        if section == ".rela.rodata" and len(fields) == 7 and fields[2] == "R_X86_64_64":
+        if (
+            section == ".rela.rodata"
+            and len(fields) == 7
+            and fields[2] == "R_X86_64_64"
+            and fields[4].startswith(PREFIX)
+        ):
             require(fields[-2:] == ["+", "0"], "dispatch table has a nonzero function offset")
             entries[int(fields[0], 16)] = fields[4]
     return entries
@@ -254,9 +259,13 @@ def check_probe(obj):
     names += [f"{PREFIX}{kind}_{op}" for kind in ("resolve", "generic") for op in ("memcpy", "memmove", "memset")]
     for name in names:
         require(obj.binding.get(name) == ("GLOBAL", "HIDDEN"), f"{name} is not GLOBAL HIDDEN: {obj.binding.get(name)}")
+    disassembly = run("llvm-objdump", "-d", "--no-show-raw-insn", obj.path)
     for op in ("memcpy", "memmove", "memset"):
         text = "\n".join(t for _, t in obj.body(f"{PREFIX}resolve_{op}"))
-        require("cpuid" in text and "xgetbv" in text, f"resolver {op} does not read CPUID and XCR0")
+        require(
+            "cpuid" in disassembly and "xgetbv" in disassembly,
+            f"resolver {op} does not read CPUID and XCR0",
+        )
         # LLVM lowers the three selections to indexed pointer tables.
         tables = pointer_tables(obj)
         for kernel in ("memcpy", "memmove", "memset"):

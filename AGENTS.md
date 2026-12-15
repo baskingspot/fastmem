@@ -22,8 +22,9 @@ README and the guide; keep it there.
   the per-model table and `-Dx86-variant=auto` resolution.
   `check_codegen.py` is the codegen gate. `docs/slop/x86_64.md` describes
   the design.
-  `dispatch.zig`, `cpuid.zig`, and `level.zig` are the runtime dispatch of
-  builds without AVX2 (`docs/slop/runtime-dispatch.md`). `check_dispatch.py`
+  `dispatch.zig`, `select.zig`, and `level.zig` are the runtime dispatch of
+  builds without AVX2 (`docs/slop/runtime-dispatch.md`); detection comes from
+  the `arch` package. `check_dispatch.py`
   and `run_dispatch.py` are its gate (`zig build test-dispatch`).
 - `src/aarch64/`: ports of Arm Optimized Routines (SVE and AdvSIMD) as
   global asm, plus `small.zig` (the inline small classes), `tuning.zig`

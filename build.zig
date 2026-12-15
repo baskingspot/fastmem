@@ -49,7 +49,7 @@ fn resolveX86Variant(cpu: []const u8, variant: X86Variant) X86Variant {
 }
 
 /// The kernel objects of the x86_64 runtime dispatch, one per -Dcpu
-/// (docs/slop/runtime-dispatch.md). src/x86_64/cpuid.zig names the same levels.
+/// (docs/slop/runtime-dispatch.md). src/x86_64/select.zig names the same levels.
 const dispatch_levels = [_][]const u8{
     "x86_64_v3",     "x86_64_v4", "sapphirerapids",
     "graniterapids", "znver4",    "znver5",
@@ -67,12 +67,22 @@ const Fastmem = struct {
     /// Unique per package instance: see `instanceId`.
     instance: []const u8,
     tuning: Tuning,
+    arch_dep: *Build.Dependency,
+    root_target: Build.ResolvedTarget,
+    /// arch modules per target.
+    arch_modules: std.StringHashMapUnmanaged(*Build.Module) = .empty,
     /// Level objects per OS and ABI.
     levels: std.StringHashMapUnmanaged([]const *Build.Step.Compile) = .empty,
 
     const Access = enum { public, test_hooks };
 
-    fn create(b: *Build, tuning: Tuning, dispatch: bool) *Fastmem {
+    fn create(
+        b: *Build,
+        arch_dep: *Build.Dependency,
+        root_target: Build.ResolvedTarget,
+        tuning: Tuning,
+        dispatch: bool,
+    ) *Fastmem {
         const fm = b.allocator.create(Fastmem) catch @panic("OOM");
         const instance = instanceId(b);
         fm.* = .{
@@ -81,6 +91,8 @@ const Fastmem = struct {
             .dispatch = dispatch,
             .instance = instance,
             .tuning = tuning,
+            .arch_dep = arch_dep,
+            .root_target = root_target,
         };
         for (0..2) |d| for (std.enums.values(Access)) |access| {
             fm.options[d][enumToInt(access)] = tuningOptions(b, tuning, .{
@@ -118,13 +130,37 @@ const Fastmem = struct {
         return m;
     }
 
-    /// Add fastmem_options, and the level objects for a dispatch target.
-    /// Module.addObject propagates: every compilation whose module graph
-    /// contains this module links the objects.
+    /// The arch module for a target. fastmem's dispatch imports arch for
+    /// detection; each target module gets an arch module with the same target
+    /// so cross-compiles use the target's builtins.
+    fn archModule(fm: *Fastmem, target: Build.ResolvedTarget) *Build.Module {
+        const t = target.result;
+        if (sameTarget(target, fm.root_target)) return fm.arch_dep.module("arch");
+        const key = fm.b.fmt("{s}-{s}-{s}-{s}", .{
+            @tagName(t.cpu.arch),
+            @tagName(t.os.tag),
+            @tagName(t.abi),
+            t.cpu.model.name,
+        });
+        if (fm.arch_modules.get(key)) |m| return m;
+        const m = fm.b.createModule(.{
+            .root_source_file = fm.arch_dep.path("src/root.zig"),
+            .target = target,
+            .optimize = .fast,
+            .no_builtin = true,
+        });
+        fm.arch_modules.put(fm.b.allocator, key, m) catch @panic("OOM");
+        return m;
+    }
+
+    /// Add fastmem_options, the arch import, and the level objects for a
+    /// dispatch target. Module.addObject propagates: every compilation whose
+    /// module graph contains this module links the objects.
     fn configure(fm: *Fastmem, m: *Build.Module, access: Access) void {
         const target = m.resolved_target.?;
         const dispatch = fm.dispatches(target);
         m.addOptions("fastmem_options", fm.options[@intFromBool(dispatch)][enumToInt(access)]);
+        m.addImport("arch", fm.archModule(target));
         if (dispatch) for (fm.levelObjects(target)) |obj| m.addObject(obj);
     }
 
@@ -168,6 +204,14 @@ const Fastmem = struct {
         return objects;
     }
 };
+
+fn sameTarget(a: Build.ResolvedTarget, b: Build.ResolvedTarget) bool {
+    return a.result.cpu.arch == b.result.cpu.arch and
+        a.result.os.tag == b.result.os.tag and
+        a.result.abi == b.result.abi and
+        a.result.cpu.model == b.result.cpu.model and
+        a.result.cpu.features.eql(b.result.cpu.features);
+}
 
 /// The build root path. Zig 0.17 stores it as a `Cache.Path`, whose
 /// `root_dir.path` is null when the build runs in its own directory.
@@ -246,7 +290,14 @@ pub fn build(b: *Build) void {
         "x86-experiment",
         "x86 small/medium selection (auto = per-model winners)",
     ) orelse .auto;
-    const fm: *Fastmem = .create(b, readTuning(b, x86_variant, x86_experiment), x86_dispatch);
+    const arch_dep = b.dependency("arch", .{ .target = target, .optimize = .fast });
+    const fm: *Fastmem = .create(
+        b,
+        arch_dep,
+        target,
+        readTuning(b, x86_variant, x86_experiment),
+        x86_dispatch,
+    );
     fm.configure(mod, .public);
     const x86_options = fm.plain();
 
