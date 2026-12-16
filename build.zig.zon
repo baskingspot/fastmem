@@ -3,7 +3,12 @@
     .version = "0.3.0",
     .fingerprint = 0x870b0dfe77f0765b,
     .minimum_zig_version = "0.17.0",
-    .dependencies = .{},
+    .dependencies = .{
+        .arch = .{
+            .url = "git+https://github.com/baskingspot/arch#75cd1b8091199bb944e46c9dc458415719c5eb1c",
+            .hash = "arch-0.0.0-cFqf7ItnAQCgVh-A9IlNDvuJ6cOMa5WgJfZQUjMbPK6r",
+        },
+    },
     .paths = .{
         "build.zig",
         "build.zig.zon",

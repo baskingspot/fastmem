@@ -61,7 +61,9 @@ An unknown AVX-512 model gets `x86_64_v4`, which has no REP and no NT stores.
 That row cannot select REP on AMD, and it cannot start NT stores below the cache size.
 This is the most conservative table.
 The model numbers mirror the Zig 0.17 host detection (`lib/std/zig/system/x86.zig`, MIT).
-`src/x86_64/cpuid.zig` contains the table and the synthetic-CPUID tests.
+`src/x86_64/select.zig` contains the model table and the synthetic-host tests.
+CPUID and XCR0 decoding comes from `arch.x86_64.detect()`; `select.zig` reads
+its feature set, vendor, family, and model.
 
 The dispatcher does not read the CPUID stepping.
 Thus Cooper Lake (model 0x55) gets the 32-byte row, but a comptime `cooperlake` build gets 64-byte vectors.
@@ -249,7 +251,7 @@ The collision tests add a baseline x86_64 row.
    The consumer depends on both copies by path. Copy a exports the memory symbols, and copy b serves explicit calls.
    The script checks that the link contains two instance ids with eight dispatch entries each, and it runs the executable.
    A second row builds the same pair for aarch64: a consumer copy exports no kernel entry, and each copy emits its own instance-tagged kernel labels.
-`src/x86_64/cpuid.zig` tests the selection with synthetic CPUID values of the four fleet hosts and of other models.
+`src/x86_64/select.zig` tests the selection with synthetic facts for the four fleet hosts and other models.
 
 ## Harness
 

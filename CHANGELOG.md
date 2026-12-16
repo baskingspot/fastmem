@@ -6,6 +6,12 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- The x86_64 runtime dispatch gets CPUID/XCR0 facts and the x86-64-v3/v4
+  feature sets from `arch` instead of the in-tree decoder. The new `arch`
+  dependency is pinned to `75cd1b8`; there is no public API change.
+
 ## [0.3.0] - 2026-11-16
 
 ### Changed
