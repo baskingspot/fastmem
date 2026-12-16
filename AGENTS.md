@@ -57,7 +57,9 @@ README and the guide; keep it there.
 
 ## Toolchain
 
-- Zig 0.17 from the flake; `nix develop` provides it. Read
+- Zig 0.17 from the flake; direnv loads the dev shell from `.envrc`, which
+  provides it. The shell is already in it, so run commands directly. For
+  another directory's dev shell, use `direnv exec <dir> <command>`. Read
   `.pi/skills/zig/SKILL.md` before you write Zig here; 0.15-era patterns are
   wrong in silent ways (`std.Io`, `main(init)`, `testing.Smith`).
 - Lint with `ziglint`, which targets the 0.17 std.

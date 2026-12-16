@@ -49,7 +49,7 @@ fastmem builds with Zig 0.17.
 just ci
 ```
 
-`nix develop` provides the toolchain. `just --list` shows the recipes. `just ci` runs what CI runs. `just test-guard` runs the full correctness matrix on this host. The benchmark fleet and its harness live in `baskingspot/infra`; this repository keeps the fastmem adapter.
+Direnv loads the dev shell. `just --list` shows the recipes. `just ci` runs what CI runs. `just test-guard` runs the full correctness matrix on this host. The benchmark fleet and its harness live in `baskingspot/infra`; this repository keeps the fastmem adapter.
 
 ## License
 
