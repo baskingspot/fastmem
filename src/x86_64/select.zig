@@ -121,7 +121,7 @@ const Host = struct {
     }
 
     fn info(self: *Host) Info {
-        return Info.fromArch(&self.raw);
+        return .fromArch(&self.raw);
     }
 
     fn remove(self: *Host, features: []const std.Target.x86.Feature) void {

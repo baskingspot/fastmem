@@ -365,5 +365,5 @@ pub fn force(l: Level) error{Unsupported}!void {
 /// inside the first memcpy, memmove, or memset of the process.
 pub fn detect() Info {
     @disableIntrinsics();
-    return Info.fromArch(arch.x86_64.detect());
+    return .fromArch(arch.x86_64.detect());
 }

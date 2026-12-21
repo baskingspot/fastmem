@@ -147,15 +147,15 @@ const Symbols = struct {
             return error.LibcLinkMapFailed;
         const library = map.?;
         const path = mem.span(library.l_name);
-        const own = try Evidence.resolve(@ptrCast(&builtinCopy));
+        const own: Evidence = try .resolve(@ptrCast(&builtinCopy));
         var result: Symbols = undefined;
         result.handle = handle;
         result.libc_path = path;
         result.libc_base = library.l_addr;
         inline for (.{ "memcpy", "memmove", "memset" }, 0..) |name, index| {
             const ptr = c.dlsym(handle, name) orelse return error.LibcDlsymFailed;
-            const reference = try Evidence.resolve(ptr);
-            const local = try Evidence.resolve(@ptrCast(@extern(
+            const reference: Evidence = try .resolve(ptr);
+            const local: Evidence = try .resolve(@ptrCast(@extern(
                 if (index == 2) SetFn else CopyFn,
                 .{ .name = name },
             )));
@@ -191,10 +191,10 @@ fn validateResolution(
 }
 
 test "resolution rejects executable glibc and libc builtins" {
-    var symbols = try Symbols.init();
+    var symbols: Symbols = try .init();
     defer symbols.deinit();
     const pair = symbols.resolution[0];
-    const own = try Evidence.resolve(@ptrCast(&builtinCopy));
+    const own: Evidence = try .resolve(@ptrCast(&builtinCopy));
     try testing.expectError(
         error.GlibcResolvedOutsideLibc,
         validateResolution(pair.builtin, pair.builtin, own, symbols.libc_path, symbols.libc_base),
@@ -568,7 +568,7 @@ fn distribution(
     name: []const u8,
     weights: ?[]const Weight,
 ) !Case {
-    var prng = DefaultPrng.init(cfg.seed +% @as(u64, enumToInt(op)));
+    var prng: DefaultPrng = .init(cfg.seed +% @as(u64, enumToInt(op)));
     const random = prng.random();
     const seq = try arena.create([seq_len]Entry);
     var sum: u64 = 0;
@@ -689,7 +689,7 @@ fn buildCases(arena: Allocator, io: Io, cfg: Config) ![]Case {
 }
 
 test "large fills bracket the NT threshold without extra copy or move cases" {
-    var arena = ArenaAllocator.init(testing.allocator);
+    var arena: ArenaAllocator = .init(testing.allocator);
     defer arena.deinit();
     const cases = try buildCases(arena.allocator(), testing.io, .{ .suite = .large });
     try testing.expectEqual(66, cases.len);
@@ -1391,7 +1391,7 @@ fn emitSample(w: *Io.Writer, sample: Sample) !void {
 fn run(init: process.Init) !void {
     const arena = init.arena.allocator();
     var cfg = try parseArgs(arena, try init.minimal.args.toSlice(arena));
-    var symbols = try Symbols.init();
+    var symbols: Symbols = try .init();
     defer symbols.deinit();
     const codegen = if (cfg.codegen_file) |path| try Codegen.read(arena, init.io, path) else null;
     var perf: Perf = .init();
