@@ -141,51 +141,51 @@ fn selectHost(host: *Host) Level {
 }
 
 test "dispatch: the fleet models select their comptime tuning rows" {
-    var c7i: Host = Host.init(.intel, 6, 143);
+    var c7i: Host = .init(.intel, 6, 143);
     try testing.expectEqual(Level.sapphirerapids, selectHost(&c7i));
-    var c8i: Host = Host.init(.intel, 6, 173);
+    var c8i: Host = .init(.intel, 6, 173);
     try testing.expectEqual(Level.graniterapids, selectHost(&c8i));
-    var c7a: Host = Host.init(.amd, 25, 17);
+    var c7a: Host = .init(.amd, 25, 17);
     try testing.expectEqual(Level.znver4, selectHost(&c7a));
-    var c8a: Host = Host.init(.amd, 26, 2);
+    var c8a: Host = .init(.amd, 26, 2);
     try testing.expectEqual(Level.znver5, selectHost(&c8a));
 }
 
 test "dispatch: other AVX-512 models take the untuned or 32-byte rows" {
-    var emerald: Host = Host.init(.intel, 6, 0xcf); // Emerald Rapids
+    var emerald: Host = .init(.intel, 6, 0xcf); // Emerald Rapids
     try testing.expectEqual(Level.x86_64_v4, selectHost(&emerald));
-    var granite_d: Host = Host.init(.intel, 6, 0xae); // Granite Rapids-D
+    var granite_d: Host = .init(.intel, 6, 0xae); // Granite Rapids-D
     try testing.expectEqual(Level.x86_64_v4, selectHost(&granite_d));
-    var future: Host = Host.init(.intel, 19, 1); // a future family
+    var future: Host = .init(.intel, 19, 1); // a future family
     try testing.expectEqual(Level.x86_64_v4, selectHost(&future));
-    var skylake: Host = Host.init(.intel, 6, 0x55); // Skylake-SP
+    var skylake: Host = .init(.intel, 6, 0x55); // Skylake-SP
     try testing.expectEqual(Level.x86_64_v3, selectHost(&skylake));
-    var icelake: Host = Host.init(.intel, 6, 0x6a); // Ice Lake-SP
+    var icelake: Host = .init(.intel, 6, 0x6a); // Ice Lake-SP
     try testing.expectEqual(Level.x86_64_v3, selectHost(&icelake));
     // A Zen 3 model number with the AVX-512 bits set.
-    var zen3: Host = Host.init(.amd, 25, 0x01);
+    var zen3: Host = .init(.amd, 25, 0x01);
     try testing.expectEqual(Level.x86_64_v4, selectHost(&zen3));
-    var amd_future: Host = Host.init(.amd, 27, 0);
+    var amd_future: Host = .init(.amd, 27, 0);
     try testing.expectEqual(Level.x86_64_v4, selectHost(&amd_future));
-    var other: Host = Host.init(.other, 6, 0x8f);
+    var other: Host = .init(.other, 6, 0x8f);
     try testing.expectEqual(Level.x86_64_v4, selectHost(&other));
 }
 
 test "dispatch: a missing feature lowers the level" {
     // AVX512VL off (the high-register kernels use ymm16-31).
-    var zen5: Host = Host.init(.amd, 26, 2);
+    var zen5: Host = .init(.amd, 26, 2);
     zen5.remove(&.{.avx512vl});
     try testing.expectEqual(Level.x86_64_v3, selectHost(&zen5));
     // BMI2 off: the v3 objects can contain BMI2 instructions.
-    var spr: Host = Host.init(.intel, 6, 143);
+    var spr: Host = .init(.intel, 6, 143);
     spr.remove(&.{.bmi2});
     try testing.expectEqual(Level.generic, selectHost(&spr));
     // No AVX: v3 is unavailable even if the model is new.
-    var no_avx: Host = Host.init(.intel, 6, 143);
+    var no_avx: Host = .init(.intel, 6, 143);
     no_avx.remove(&.{.avx});
     try testing.expectEqual(Level.generic, selectHost(&no_avx));
     // No LZCNT (CPUID.80000001H:ECX.ABM).
-    var zen4: Host = Host.init(.amd, 25, 17);
+    var zen4: Host = .init(.amd, 25, 17);
     zen4.remove(&.{.lzcnt});
     var info = zen4.info();
     try testing.expectEqual(Level.generic, info.select());
@@ -194,13 +194,13 @@ test "dispatch: a missing feature lowers the level" {
 }
 
 test "dispatch: AVX2 hosts without AVX-512 select x86_64_v3" {
-    var alder: Host = Host.init(.intel, 6, 0x97); // Alder Lake
+    var alder: Host = .init(.intel, 6, 0x97); // Alder Lake
     alder.setFeatures(arch.x86_64.v3.need);
     try testing.expectEqual(Level.x86_64_v3, selectHost(&alder));
     var info = alder.info();
     try testing.expect(info.supports(.x86_64_v3));
     try testing.expect(!info.supports(.sapphirerapids));
-    var zen3: Host = Host.init(.amd, 25, 0x21); // Zen 3
+    var zen3: Host = .init(.amd, 25, 0x21); // Zen 3
     zen3.setFeatures(arch.x86_64.v3.need);
     try testing.expectEqual(Level.x86_64_v3, selectHost(&zen3));
 }
