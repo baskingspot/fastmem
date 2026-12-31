@@ -13,6 +13,7 @@
     flake-parts.lib.mkFlake { inherit inputs; } {
       imports = with inputs.baskingspot.flakeModules; [
         base
+        shed
         docs
         terraform
         zig."0.17"
@@ -56,6 +57,7 @@
           devShells.default = pkgs.mkShell {
             inputsFrom = [
               config.devShells.base
+              config.devShells.shed
               config.devShells.docs
               config.devShells.terraform
               config.devShells."zig-0-17"
